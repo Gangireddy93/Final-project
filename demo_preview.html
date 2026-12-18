@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PG Management Pro — Live Interactive Preview</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP GLOBAL NAV BAR -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50 px-4 lg:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold text-white tracking-tight flex items-center gap-2">
+          PG Management Pro
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">v2.4 Live Preview</span>
+        </h1>
+        <p class="text-xs text-slate-400">Sri Lakshmi Luxury PG & Hostels</p>
+      </div>
+    </div>
+
+    <!-- VIEW SELECTOR TABS (Simulate switching roles) -->
+    <div class="flex items-center gap-1.5 p-1 bg-slate-900 border border-slate-800 rounded-xl">
+      <button onclick="switchView('login')" id="tab-login" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-1.5">
+        <i data-lucide="log-in" class="w-3.5 h-3.5"></i> 1. Smart Login
+      </button>
+      <button onclick="switchView('owner')" id="tab-owner" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+        <i data-lucide="crown" class="w-3.5 h-3.5"></i> 2. Owner Dashboard
+      </button>
+      <button onclick="switchView('employee')" id="tab-employee" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> 3. Employee Portal
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: SMART MULTI-ROLE LOGIN SCREEN     -->
+    <!-- ========================================== -->
+    <div id="view-login" class="fade-in max-w-xl mx-auto py-8">
+      <div class="bg-slate-950 border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-52 h-52 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-52 h-52 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center mb-6">
+          <div class="inline-flex p-3 rounded-2xl bg-indigo-500/10 text-indigo-400 mb-3 border border-indigo-500/20">
+            <i data-lucide="shield-check" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Access PG System</h2>
+          <p class="text-xs text-slate-400 mt-1">Select your designated portal role to proceed securely</p>
+        </div>
+
+        <!-- Role Selector Switcher -->
+        <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-slate-900/90 rounded-xl border border-slate-800 mb-6">
+          <button onclick="selectLoginRole('owner')" id="role-btn-owner" class="py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow">
+            Owner
+          </button>
+          <button onclick="selectLoginRole('employee')" id="role-btn-employee" class="py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+            Employee
+          </button>
+          <button onclick="selectLoginRole('resident')" id="role-btn-resident" class="py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+            Resident
+          </button>
+          <button onclick="selectLoginRole('admin')" id="role-btn-admin" class="py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+            Admin
+          </button>
+        </div>
+
+        <!-- Dynamic Role Context Banner -->
+        <div id="role-badge-desc" class="p-3 rounded-xl bg-slate-900 border border-slate-800/80 flex items-center gap-3 mb-5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs">
+            <p class="font-semibold text-slate-200" id="role-badge-title">PG Owner Login</p>
+            <p class="text-slate-400" id="role-badge-sub">Full access to P&L, rooms, tenants, food, expenses & CCTV</p>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Registered Mobile or Email</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+              <input type="text" id="login-identifier" value="gangireddy@pgpro.com" class="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="e.g. 9876543210 or email">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-slate-300">Password / PIN</label>
+              <a href="#" class="text-[11px] font-semibold text-indigo-400 hover:underline">Forgot password?</a>
+            </div>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+              <input type="password" value="********" class="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <!-- Employee Sub-Role Selector (visible only when Employee is active) -->
+          <div id="employee-subrole-container" class="hidden">
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Staff Assigned Role</label>
+            <select id="emp-role-select" onchange="updateEmpRoleDemo()" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500">
+              <option value="MANAGER">Property Manager (Front Desk & Check-in)</option>
+              <option value="FOOD_MANAGER">Food Manager / Head Cook (Mess & Kitchen)</option>
+              <option value="ACCOUNTANT">Accountant (Fee Ledger & Expenses)</option>
+              <option value="SECURITY">Security / Gate Warden (Curfew & Visitors)</option>
+              <option value="MAINTENANCE">Maintenance Tech (Repairs & Utilities)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+            <span>Sign In to Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Demo Presets Quick Bar -->
+        <div class="mt-6 pt-5 border-t border-slate-800/80">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5 text-center">One-Click Demo Profiles</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="fillPreset('owner')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 text-left transition flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <div>
+                <p class="font-medium text-slate-200">Owner Demo</p>
+                <p class="text-[10px] text-slate-500">Full control & P&L</p>
+              </div>
+            </button>
+            <button onclick="fillPreset('food')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 text-left transition flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <div>
+                <p class="font-medium text-slate-200">Cook / Mess Demo</p>
+                <p class="text-[10px] text-slate-500">Food qty & headcounts</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: PG OWNER COMMAND CENTER           -->
+    <!-- ========================================== -->
+    <div id="view-owner" class="hidden fade-in space-y-6">
+
+      <!-- Top Header & One-Click Morning Summary -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-2xl p-5 lg:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Operational Online</span>
+            <span class="text-xs text-slate-400">Monday, 10 Nov 2026</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-white">Sri Lakshmi Executive PG — Master Hub</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Plot 45, Cyber Valley, Madhapur, Hyderabad • 3 Floors, 50 Bed Capacity</p>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button onclick="triggerQuickSummary()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span>1-Click Daily Summary</span>
+          </button>
+          <button class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Onboard Resident (QR)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Operational Alerts Banner (From Section 20) -->
+      <div id="alert-banner" class="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-3.5 flex items-start gap-3">
+        <i data-lucide="bell-ring" class="w-5 h-5 text-indigo-400 shrink-0 mt-0.5"></i>
+        <div class="text-xs text-slate-300 flex-1 grid sm:grid-cols-4 gap-2">
+          <div><strong class="text-white">Absent Today:</strong> 2 residents on official leave</div>
+          <div><strong class="text-amber-400">WiFi Plan:</strong> Airtel expires in 4 days</div>
+          <div><strong class="text-rose-400">Pending Rent:</strong> ₹14,000 (3 residents)</div>
+          <div><strong class="text-emerald-400">Tomorrow's Menu:</strong> Tuesday Published ✓</div>
+        </div>
+      </div>
+
+      <!-- PRIMARY KPI CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Bed Occupancy -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">Bed Occupancy</span>
+            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400"><i data-lucide="bed-double" class="w-4 h-4"></i></div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white">40 <span class="text-sm font-medium text-slate-500">/ 50</span></span>
+            <span class="text-xs font-semibold text-emerald-400">80% Full</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span> 10 Available
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 ml-2"></span> 2 On Notice
+          </p>
+        </div>
+
+        <!-- Today's Meal Attendance -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">Today's Meals Served</span>
+            <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400"><i data-lucide="utensils" class="w-4 h-4"></i></div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white">109</span>
+            <span class="text-xs font-medium text-slate-400">Plates</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-2 flex items-center justify-between">
+            <span>B: <strong class="text-slate-200">35</strong></span>
+            <span>L: <strong class="text-slate-200">38</strong></span>
+            <span>D: <strong class="text-slate-200">36</strong></span>
+          </div>
+        </div>
+
+        <!-- Monthly Financial Profit -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">Nov Net Profit</span>
+            <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white">₹1,02,000</span>
+            <span class="text-xs font-semibold text-emerald-400">+12%</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">
+            Income: <span class="text-emerald-400 font-medium">₹2,05,000</span> • Exp: <span class="text-rose-400 font-medium">₹1,03,000</span>
+          </p>
+        </div>
+
+        <!-- Daily Food Expense -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-medium">Today's Food Cost</span>
+            <div class="p-2 rounded-lg bg-rose-500/10 text-rose-400"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white">₹3,170</span>
+            <span class="text-xs font-medium text-slate-400">3 Meals</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">
+            Cost/Plate: <strong class="text-slate-200">₹29.08</strong> (Healthy Margin)
+          </p>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT GRID (Floor Visual Map + Food Cost Engine) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- LEFT 2 COLS: INTERACTIVE ROOM & BED VISUALIZER -->
+        <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-400"></i>
+                Floor & Bed Occupancy Matrix
+              </h3>
+              <p class="text-xs text-slate-400">Real-time status of each bed across floors</p>
+            </div>
+            <!-- Status Indicators Legend -->
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available (10)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Full (40)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Notice (2)</span>
+            </div>
+          </div>
+
+          <!-- Floor Selector Tabs -->
+          <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+            <button class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">1st Floor (Rooms 101 - 104)</button>
+            <button class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">2nd Floor</button>
+            <button class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">3rd Floor</button>
+          </div>
+
+          <!-- Room Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Room 101: Full -->
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">Room 101</span>
+                  <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">4-Sharing AC</span>
+                </div>
+                <span class="text-[11px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">Full (4/4)</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">A</p>
+                  <p class="text-[9px] text-slate-400 truncate">Rahul</p>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">B</p>
+                  <p class="text-[9px] text-slate-400 truncate">Vikas</p>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">C</p>
+                  <p class="text-[9px] text-slate-400 truncate">Deepak</p>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">D</p>
+                  <p class="text-[9px] text-slate-400 truncate">Rohit</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Room 102: 1 Bed Available -->
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">Room 102</span>
+                  <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">4-Sharing Non-AC</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">1 Bed Free</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">A</p>
+                  <p class="text-[9px] text-slate-400 truncate">Kiran</p>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">B</p>
+                  <p class="text-[9px] text-slate-400 truncate">Sanjay</p>
+                </div>
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">C</p>
+                  <p class="text-[9px] text-slate-400 truncate">Varun</p>
+                </div>
+                <button onclick="alert('Assign bed 102-D to new resident')" class="p-2 rounded-lg bg-emerald-950/40 border border-dashed border-emerald-500/40 hover:bg-emerald-900/50 text-emerald-300 flex flex-col items-center justify-center transition">
+                  <span class="font-bold text-emerald-400">+ D</span>
+                  <span class="text-[9px] font-semibold">Vacant</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Room 103: 3-Sharing -->
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">Room 103</span>
+                  <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">3-Sharing AC</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">1 Bed Free</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-900/40 text-slate-300">
+                  <p class="font-bold text-rose-300">A</p>
+                  <p class="text-[9px] text-slate-400 truncate">Manasa</p>
+                </div>
+                <div class="p-2 rounded-lg bg-amber-950/40 border border-amber-900/40 text-slate-300">
+                  <p class="font-bold text-amber-300">B</p>
+                  <p class="text-[9px] text-amber-400 truncate">Notice 15d</p>
+                </div>
+                <button onclick="alert('Assign bed 103-C to new resident')" class="p-2 rounded-lg bg-emerald-950/40 border border-dashed border-emerald-500/40 hover:bg-emerald-900/50 text-emerald-300 flex flex-col items-center justify-center transition">
+                  <span class="font-bold text-emerald-400">+ C</span>
+                  <span class="text-[9px] font-semibold">Vacant</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Room 104: All Empty -->
+            <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">Room 104</span>
+                  <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">4-Sharing AC</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">All 4 Free</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+                <div class="p-2 rounded-lg bg-emerald-950/30 border border-dashed border-emerald-500/30 text-emerald-400 font-bold">A</div>
+                <div class="p-2 rounded-lg bg-emerald-950/30 border border-dashed border-emerald-500/30 text-emerald-400 font-bold">B</div>
+                <div class="p-2 rounded-lg bg-emerald-950/30 border border-dashed border-emerald-500/30 text-emerald-400 font-bold">C</div>
+                <div class="p-2 rounded-lg bg-emerald-950/30 border border-dashed border-emerald-500/30 text-emerald-400 font-bold">D</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT 1 COL: DAILY FOOD CALCULATION ENGINE (Section 8) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-rose-400"></i>
+              Daily Food Expense Engine
+            </h3>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-500/10 text-rose-400">Total: ₹3,170</span>
+          </div>
+
+          <!-- Meal Selector Tabs -->
+          <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+            <button onclick="switchFoodTab('bf')" id="ftab-bf" class="py-1.5 rounded-lg font-semibold bg-rose-600 text-white">Breakfast (₹950)</button>
+            <button onclick="switchFoodTab('lunch')" id="ftab-lunch" class="py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white">Lunch (₹1,170)</button>
+            <button onclick="switchFoodTab('dinner')" id="ftab-dinner" class="py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white">Dinner (₹1,050)</button>
+          </div>
+
+          <!-- Dynamic Item Cost Table (Qty x Price = Total) -->
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="text-slate-400 border-b border-slate-800 pb-2">
+                  <th class="py-1.5 font-medium">Item Name</th>
+                  <th class="py-1.5 font-medium">Qty</th>
+                  <th class="py-1.5 font-medium">Rate</th>
+                  <th class="py-1.5 font-medium text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="food-table-body" class="divide-y divide-slate-800/60">
+                <tr>
+                  <td class="py-2 font-medium text-white">Idly Batter</td>
+                  <td class="py-2 text-slate-300">80 pcs</td>
+                  <td class="py-2 text-slate-300">₹5</td>
+                  <td class="py-2 font-bold text-emerald-400 text-right">₹400</td>
+                </tr>
+                <tr>
+                  <td class="py-2 font-medium text-white">Sambar Veg & Dal</td>
+                  <td class="py-2 text-slate-300">5 L</td>
+                  <td class="py-2 text-slate-300">₹40</td>
+                  <td class="py-2 font-bold text-emerald-400 text-right">₹200</td>
+                </tr>
+                <tr>
+                  <td class="py-2 font-medium text-white">Coconut Chutney</td>
+                  <td class="py-2 text-slate-300">3 L</td>
+                  <td class="py-2 text-slate-300">₹50</td>
+                  <td class="py-2 font-bold text-emerald-400 text-right">₹150</td>
+                </tr>
+                <tr>
+                  <td class="py-2 font-medium text-white">Milk & Tea Powder</td>
+                  <td class="py-2 text-slate-300">40 cups</td>
+                  <td class="py-2 text-slate-300">₹5</td>
+                  <td class="py-2 font-bold text-emerald-400 text-right">₹200</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Add Item Quick Inline Row -->
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+            <p class="text-[11px] font-semibold text-slate-400">Quick Add Food Item</p>
+            <div class="grid grid-cols-4 gap-1.5">
+              <input type="text" placeholder="Item" class="col-span-2 px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white">
+              <input type="number" placeholder="Qty" class="px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white">
+              <input type="number" placeholder="₹ Rate" class="px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white">
+            </div>
+            <button class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition flex items-center justify-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add & Recalculate
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: PG EMPLOYEE OPERATIONAL WORKBENCH  -->
+    <!-- ========================================== -->
+    <div id="view-employee" class="hidden fade-in space-y-6">
+
+      <!-- Employee Profile & Duty Shift Banner -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center font-bold text-lg">
+            SK
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-white">Suresh Kumar</h2>
+              <span id="emp-badge-display" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase">Food Manager / Cook</span>
+            </div>
+            <p class="text-xs text-slate-400">Duty: Morning & Evening Shift • Sri Lakshmi PG Main Kitchen</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">Quick Role Preview:</span>
+          <select onchange="changeEmpPortalRole(this.value)" class="px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200">
+            <option value="cook">Food Manager (Kitchen View)</option>
+            <option value="security">Security Guard (Gate View)</option>
+            <option value="manager">Property Manager (Front Desk)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- WORKBENCH SECTION A: COOK / FOOD MANAGER VIEW -->
+      <div id="emp-section-cook" class="space-y-6">
+        <!-- Giant Meal Counters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-950 to-slate-950 border border-amber-900/30">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Breakfast (7:30 - 9:30 AM)</span>
+              <i data-lucide="coffee" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-white mt-2">35 <span class="text-sm font-medium text-slate-400">Plates Done</span></p>
+            <p class="text-xs text-slate-400 mt-2">Menu: Idly, Sambar, Coconut Chutney</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/40 via-slate-950 to-slate-950 border border-emerald-900/30">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Lunch (12:30 - 2:30 PM)</span>
+              <i data-lucide="soup" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-white mt-2">38 <span class="text-sm font-medium text-slate-400">Pre-ordered</span></p>
+            <p class="text-xs text-slate-400 mt-2">Menu: Rice, Dal Tadka, Veg Curry, Curd</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-950 to-slate-950 border border-indigo-900/30">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Dinner (7:30 - 10:00 PM)</span>
+              <i data-lucide="utensils" class="w-4 h-4 text-indigo-400"></i>
+            </div>
+            <p class="text-3xl font-extrabold text-white mt-2">40 <span class="text-sm font-medium text-slate-400">Expected</span></p>
+            <p class="text-xs text-slate-400 mt-2">Menu: Chapati (80 pcs), Paneer Curry, Rice</p>
+          </div>
+        </div>
+
+        <!-- Meal Scan & Grocery Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Meal Scanning / Roster -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i>
+                Mess Plate QR Scanner / Fast Tap
+              </h3>
+              <span class="text-xs text-slate-400">40 Active Residents</span>
+            </div>
+            <p class="text-xs text-slate-400">Tap a resident or scan their mobile QR token when serving food to update actual counts instantly:</p>
+            
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">101</div>
+                  <span class="text-xs font-semibold text-white">Rahul Verma</span>
+                </div>
+                <button onclick="this.classList.toggle('bg-emerald-600'); this.innerText = this.innerText==='Mark Served'?'Served ✓':'Mark Served';" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                  Mark Served
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">102</div>
+                  <span class="text-xs font-semibold text-white">Kiran Reddy</span>
+                </div>
+                <button onclick="this.classList.toggle('bg-emerald-600'); this.innerText = this.innerText==='Mark Served'?'Served ✓':'Mark Served';" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">
+                  Served ✓
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800 opacity-60">
+                <div class="flex items-center gap-3">
+                  <div class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold">103</div>
+                  <span class="text-xs font-semibold text-white">Manasa (Opted Out)</span>
+                </div>
+                <span class="text-[11px] font-semibold text-rose-400 px-2 py-0.5 rounded bg-rose-500/10">Skipped Lunch</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cook Grocery Purchase Entry -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
+              Daily Grocery Purchase Logger
+            </h3>
+            <p class="text-xs text-slate-400">Enter morning market purchases so daily total is calculated automatically:</p>
+
+            <form class="space-y-3" onsubmit="event.preventDefault(); alert('Saved purchase: 5kg tomatoes ₹150');">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="Item Name (e.g. Tomatoes)" class="px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white">
+                <select class="px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white">
+                  <option>Unit: Kilograms (kg)</option>
+                  <option>Unit: Litres (L)</option>
+                  <option>Unit: Packets</option>
+                  <option>Unit: Pieces</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" placeholder="Quantity (e.g. 5)" class="px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white">
+                <input type="number" placeholder="Price/Unit (e.g. ₹30)" class="px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white">
+              </div>
+              <button type="submit" class="w-full py-2 bg-amber-600 hover:bg-amber-500 rounded-xl text-xs font-semibold text-white transition flex items-center justify-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i> Submit Grocery Bill to Owner
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // Initialize icons
+    lucide.createIcons();
+
+    function switchView(viewName) {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-owner').classList.add('hidden');
+      document.getElementById('view-employee').classList.add('hidden');
+
+      document.getElementById('tab-login').className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center gap-1.5";
+      document.getElementById('tab-owner').className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center gap-1.5";
+      document.getElementById('tab-employee').className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center gap-1.5";
+
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      document.getElementById('tab-' + viewName).className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-1.5";
+      lucide.createIcons();
+    }
+
+    let activeRole = 'owner';
+    function selectLoginRole(role) {
+      activeRole = role;
+      const roles = ['owner', 'employee', 'resident', 'admin'];
+      roles.forEach(r => {
+        const btn = document.getElementById('role-btn-' + r);
+        if (r === role) {
+          btn.className = "py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow";
+        } else {
+          btn.className = "py-2 px-1 text-center rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white";
+        }
+      });
+
+      const title = document.getElementById('role-badge-title');
+      const sub = document.getElementById('role-badge-sub');
+      const empContainer = document.getElementById('employee-subrole-container');
+
+      if (role === 'owner') {
+        title.innerText = "PG Owner Login";
+        sub.innerText = "Full access to P&L, rooms, tenants, food, expenses & CCTV";
+        empContainer.classList.add('hidden');
+      } else if (role === 'employee') {
+        title.innerText = "PG Employee / Staff Portal";
+        sub.innerText = "Role-isolated dashboard (Food, Gate, Maintenance, or Manager)";
+        empContainer.classList.remove('hidden');
+      } else if (role === 'resident') {
+        title.innerText = "Resident / Tenant Self-Service";
+        sub.innerText = "Pay rent via UPI, check food menus, WiFi credentials & complaints";
+        empContainer.classList.add('hidden');
+      } else if (role === 'admin') {
+        title.innerText = "Master Platform Administrator";
+        sub.innerText = "Multi-tenant PG registry, billing licenses, and system health";
+        empContainer.classList.add('hidden');
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      if (activeRole === 'owner' || activeRole === 'admin') {
+        switchView('owner');
+      } else {
+        switchView('employee');
+      }
+    }
+
+    function fillPreset(type) {
+      if (type === 'owner') {
+        selectLoginRole('owner');
+        document.getElementById('login-identifier').value = 'gangireddy@pgpro.com';
+      } else {
+        selectLoginRole('employee');
+        document.getElementById('login-identifier').value = 'suresh.cook@pgpro.com';
+        document.getElementById('emp-role-select').value = 'FOOD_MANAGER';
+      }
+    }
+
+    function triggerQuickSummary() {
+      alert("Daily One-Click Summary:\n\n• 40/50 Beds Occupied (80%)\n• 35 Breakfasts Served, 38 Lunches ordered\n• Today's Food Cost: ₹3,170\n• Pending Rent: ₹14,000 (3 residents)\n• Net Profit so far: ₹1,02,000");
+    }
+
+    function switchFoodTab(meal) {
+      document.getElementById('ftab-bf').className = meal==='bf' ? "py-1.5 rounded-lg font-semibold bg-rose-600 text-white" : "py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white";
+      document.getElementById('ftab-lunch').className = meal==='lunch' ? "py-1.5 rounded-lg font-semibold bg-rose-600 text-white" : "py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white";
+      document.getElementById('ftab-dinner').className = meal==='dinner' ? "py-1.5 rounded-lg font-semibold bg-rose-600 text-white" : "py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white";
+
+      const tbody = document.getElementById('food-table-body');
+      if (meal === 'bf') {
+        tbody.innerHTML = `
+          <tr><td class="py-2 font-medium text-white">Idly Batter</td><td class="py-2 text-slate-300">80 pcs</td><td class="py-2 text-slate-300">₹5</td><td class="py-2 font-bold text-emerald-400 text-right">₹400</td></tr>
+          <tr><td class="py-2 font-medium text-white">Sambar Veg & Dal</td><td class="py-2 text-slate-300">5 L</td><td class="py-2 text-slate-300">₹40</td><td class="py-2 font-bold text-emerald-400 text-right">₹200</td></tr>
+          <tr><td class="py-2 font-medium text-white">Coconut Chutney</td><td class="py-2 text-slate-300">3 L</td><td class="py-2 text-slate-300">₹50</td><td class="py-2 font-bold text-emerald-400 text-right">₹150</td></tr>
+          <tr><td class="py-2 font-medium text-white">Milk & Tea Powder</td><td class="py-2 text-slate-300">40 cups</td><td class="py-2 text-slate-300">₹5</td><td class="py-2 font-bold text-emerald-400 text-right">₹200</td></tr>
+        `;
+      } else if (meal === 'lunch') {
+        tbody.innerHTML = `
+          <tr><td class="py-2 font-medium text-white">Sona Masoori Rice</td><td class="py-2 text-slate-300">8 kg</td><td class="py-2 text-slate-300">₹60</td><td class="py-2 font-bold text-emerald-400 text-right">₹480</td></tr>
+          <tr><td class="py-2 font-medium text-white">Toor Dal & Tadka</td><td class="py-2 text-slate-300">4 kg</td><td class="py-2 text-slate-300">₹80</td><td class="py-2 font-bold text-emerald-400 text-right">₹320</td></tr>
+          <tr><td class="py-2 font-medium text-white">Vegetable Curry</td><td class="py-2 text-slate-300">3 kg</td><td class="py-2 text-slate-300">₹70</td><td class="py-2 font-bold text-emerald-400 text-right">₹210</td></tr>
+          <tr><td class="py-2 font-medium text-white">Fresh Curd</td><td class="py-2 text-slate-300">4 L</td><td class="py-2 text-slate-300">₹40</td><td class="py-2 font-bold text-emerald-400 text-right">₹160</td></tr>
+        `;
+      } else {
+        tbody.innerHTML = `
+          <tr><td class="py-2 font-medium text-white">Wheat Flour / Chapati</td><td class="py-2 text-slate-300">80 pcs</td><td class="py-2 text-slate-300">₹5</td><td class="py-2 font-bold text-emerald-400 text-right">₹400</td></tr>
+          <tr><td class="py-2 font-medium text-white">Paneer Butter Masala</td><td class="py-2 text-slate-300">5 kg</td><td class="py-2 text-slate-300">₹70</td><td class="py-2 font-bold text-emerald-400 text-right">₹350</td></tr>
+          <tr><td class="py-2 font-medium text-white">Rice</td><td class="py-2 text-slate-300">5 kg</td><td class="py-2 text-slate-300">₹60</td><td class="py-2 font-bold text-emerald-400 text-right">₹300</td></tr>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
